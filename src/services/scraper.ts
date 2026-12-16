@@ -24,20 +24,12 @@ export async function scrapePage(
       config.FIRECRAWL_API_KEY !== "your_firecrawl_key_here" &&
       config.FIRECRAWL_API_KEY !== "dummy_firecrawl_key"
     ) {
-      const response = await retryWithBackoff(async () => {
-        const scrapeResult = await firecrawl.scrapeUrl(url, {
+      const response = await retryWithBackoff(() =>
+        firecrawl.scrape(url, {
           formats: ["markdown"],
           onlyMainContent: true,
-        });
-
-        if (!scrapeResult.success) {
-          throw new Error(
-            `Firecrawl error: ${scrapeResult.error || "Unknown failure"}`,
-          );
-        }
-
-        return scrapeResult;
-      });
+        }),
+      );
 
       const rawMarkdown = response.markdown || "";
 
