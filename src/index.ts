@@ -31,7 +31,7 @@ app.get("/api/health", async (_, res) => {
     res.json({
       status: "online",
       service: "Percona Job Search API",
-      database: "PostgreSQL 18 + pgvector",
+      database: "PostgreSQL 19 + pgvector",
       totalStoredJobs: jobCount,
     });
   } catch (error: any) {
