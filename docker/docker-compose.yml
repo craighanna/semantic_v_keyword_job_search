@@ -1,14 +1,24 @@
+name: job_search
+
 services:
   postgres:
-    image: percona/percona-distribution-postgresql:18.6
+    image: docker.io/pgvector/pgvector:pg19
     container_name: job_search
     ports:
-      - "5431:5432"
+      - "127.0.0.1:5431:5432"
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_DB=${POSTGRES_DB}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
+      # Runs only on first start, when the data volume is empty
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres_data:
